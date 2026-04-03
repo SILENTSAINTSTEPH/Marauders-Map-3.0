@@ -1,0 +1,35 @@
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #050505;
+  font-family: Arial;
+}
+
+canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+#ui {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+}
+
+input {
+  padding: 8px;
+  background: black;
+  border: 1px solid #00ff99;
+  color: #00ff99;
+}
+
+#minimap {
+  width: 200px;
+  height: 200px;
+  bottom: 10px;
+  right: 10px;
+  border: 1px solid #00ff99;
+  position: absolute;
+}
