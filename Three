@@ -1,0 +1,140 @@
+const canvas = document.getElementById("map");
+const ctx = canvas.getContext("2d");
+
+const mini = document.getElementById("minimap");
+const mctx = mini.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let zoom = 1;
+let offsetX = 0;
+let offsetY = 0;
+
+const characters = [
+  { name: "Harry", x: 400, y: 400, dx: 1, dy: 0.5 },
+  { name: "Hermione", x: 900, y: 300, dx: -0.5, dy: 0.4 },
+  { name: "Ron", x: 500, y: 900, dx: 0.4, dy: -0.6 }
+];
+
+const rooms = [
+  { name: "Great Hall", x: 300, y: 300, w: 400, h: 200 },
+  { name: "Library", x: 900, y: 300, w: 400, h: 200 },
+  { name: "Dungeon", x: 300, y: 800, w: 400, h: 200 },
+  { name: "Tower", x: 900, y: 800, w: 400, h: 200 }
+];
+
+let time = 0;
+
+function updateTime() {
+  time += 0.02;
+
+  characters.forEach(c => {
+    if (time % 20 < 5) c.state = "class";
+    else if (time % 20 < 10) c.state = "lunch";
+    else if (time % 20 < 15) c.state = "roaming";
+    else c.state = "sleep";
+  });
+}
+
+function drawRooms() {
+  rooms.forEach(r => {
+    ctx.fillStyle = "rgba(0,255,150,0.05)";
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+
+    ctx.strokeStyle = "#00ff99";
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+
+    ctx.fillStyle = "#00ff99";
+    ctx.fillText(r.name, r.x + 10, r.y + 20);
+  });
+}
+
+function drawCharacters() {
+  characters.forEach(c => {
+    if (c.state === "sleep") return;
+
+    c.x += c.dx;
+    c.y += c.dy;
+
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = "#00ff99";
+    ctx.fill();
+    
+    ctx.fillText(`${c.name} (${c.state})`, c.x + 8, c.y - 8);
+  });
+}
+
+function drawMinimap() {
+  mctx.clearRect(0, 0, mini.width, mini.height);
+
+  rooms.forEach(r => {
+    mctx.fillStyle = "#00ff99";
+    mctx.fillRect(r.x / 10, r.y / 10, r.w / 10, r.h / 10);
+  });
+
+  characters.forEach(c => {
+    mctx.fillStyle = "red";
+    mctx.fillRect(c.x / 10, c.y / 10, 3, 3);
+  });
+}
+
+canvas.addEventListener("wheel", e => {
+  zoom += e.deltaY * -0.001;
+  zoom = Math.max(0.5, Math.min(2, zoom));
+});
+
+let dragging = false;
+let lastX, lastY;
+
+canvas.addEventListener("mousedown", e => {
+  dragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+canvas.addEventListener("mouseup", () => dragging = false);
+
+canvas.addEventListener("mousemove", e => {
+  if (!dragging) return;
+
+  offsetX += e.clientX - lastX;
+  offsetY += e.clientY - lastY;
+
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+document.getElementById("search").addEventListener("input", e => {
+  const value = e.target.value.toLowerCase();
+
+  characters.forEach(c => {
+    if (c.name.toLowerCase().includes(value)) {
+      offsetX = canvas.width / 2 - c.x * zoom;
+      offsetY = canvas.height / 2 - c.y * zoom;
+    }
+  });
+});
+
+function animate() {
+  updateTime();
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.setTransform(zoom, 0, 0, zoom, offsetX, offsetY);
+
+  drawRooms();
+  drawCharacters();
+  drawMinimap();
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+window.addEventListener("resize", () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
